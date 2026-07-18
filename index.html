@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UHV & Professional Ethics Puzzles</title>
+    <style>
+        :root {
+            --bg-color: #0b1120;
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-success: #10b981;
+            --accent-error: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.4;
+        }
+        .orb-1 { width: 400px; height: 400px; background: #2563eb; top: -150px; left: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: #7c3aed; bottom: -200px; right: -150px; }
+
+        header {
+            text-align: center;
+            margin: 2.5rem 1rem 1.5rem 1rem;
+            z-index: 10;
+        }
+
+        h1 {
+            font-weight: 300;
+            letter-spacing: 1.5px;
+            font-size: 2.2rem;
+            margin: 0 0 0.5rem 0;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .app-container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+            margin-bottom: 2rem;
+        }
+
+        .puzzle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 1rem;
+        }
+
+        .puzzle-tracker {
+            font-size: 0.9rem;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .uhv-theme {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.05);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .scenario {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            line-height: 1.5;
+        }
+
+        .option-btn:hover {
+            background: var(--glass-hover);
+            transform: translateX(5px);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            transform: none;
+        }
+
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--accent-success);
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: var(--accent-error);
+            opacity: 0.6;
+        }
+
+        .feedback-panel {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .feedback-panel.show {
+            display: block;
+        }
+
+        .feedback-panel.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .feedback-panel.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .feedback-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .success .feedback-title { color: var(--accent-success); }
+        .error .feedback-title { color: var(--accent-error); }
+
+        .feedback-text {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .next-btn {
+            margin-top: 1.5rem;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            display: none;
+            float: right;
+        }
+
+        .next-btn:hover { opacity: 0.9; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <header>
+        <h1>UHV Puzzles - Ethical Logic Puzzles</h1>
+        <div class="subtitle">Designed by Prof. Rahul M. Samant | HOD-IT, NBNSTIC
+.</div>
+    </header>
+
+    <div class="app-container">
+        <div class="puzzle-header">
+            <div class="puzzle-tracker" id="tracker">Puzzle 1 / 15</div>
+            <div class="uhv-theme" id="theme">Loading theme...</div>
+        </div>
+        
+        <div class="scenario" id="scenario">Loading scenario...</div>
+        
+        <div class="options-grid" id="options">
+            <!-- Options injected via JS -->
+        </div>
+
+        <div class="feedback-panel" id="feedback">
+            <div class="feedback-title" id="feedback-title"></div>
+            <div class="feedback-text" id="feedback-text"></div>
+            <button class="next-btn" id="next-btn" onclick="nextPuzzle()">Next Puzzle &#8594;</button>
+            <div style="clear: both;"></div>
+        </div>
+    </div>
+
+    <footer>
+        Designed by Prof. Rahul M. Samant | HOD-IT, NBNSTIC
+    </footer>
+
+    <script>
+        const puzzles = [
+            {
+                theme: "Trust (Vishwas) & Data Privacy",
+                scenario: "Your team is building a free student portal. A third-party analytics firm offers to pay your hosting costs if you silently include their tracking SDK. The data collected is 'anonymized' but includes location and browsing habits. What is the most ethically robust engineering decision?",
+                options: [
+                    { text: "Include it. The service is free, so users expect some data harvesting.", isCorrect: false },
+                    { text: "Include it, but add a 50-page Terms of Service agreement that mentions it in legal jargon.", isCorrect: false },
+                    { text: "Reject the SDK. If data collection is necessary for survival, build an explicit, opt-in UI that clearly explains what is collected and why.", isCorrect: true, explanation: "Trust (Vishwas) requires transparency. Obfuscating consent via legal jargon or silent tracking violates user autonomy." },
+                    { text: "Include it, but hash the IP addresses yourself before sending them to the firm.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Right Understanding (Sahi Samajh)",
+                scenario: "You are training an ML model to screen IT resumes. Testing reveals it systematically scores female candidates 15% lower because historical data reflects a male-dominated hiring past. The deadline is tomorrow. What do you do?",
+                options: [
+                    { text: "Deploy it. The algorithm isn't biased; it's just reflecting historical mathematical reality.", isCorrect: false },
+                    { text: "Halt deployment. Implement fairness metrics to mathematically de-bias the dataset, even if it delays the launch.", isCorrect: true, explanation: "Right Understanding means recognizing that historical data contains historical prejudice. Accuracy without societal context is a failure of logic." },
+                    { text: "Remove the 'gender' column from the database and retrain tonight.", isCorrect: false },
+                    { text: "Deploy it but add a manual review process only for female candidates.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Cognitive Ergonomics & Self-Regulation",
+                scenario: "You are developing a UI for a mobile game aimed at teenagers. The product manager asks you to implement a 'variable ratio reward schedule' (loot boxes) to maximize daily active users, utilizing psychological friction to keep them playing. How do you respond?",
+                options: [
+                    { text: "Implement it exactly as asked; user retention is the primary KPI of the project.", isCorrect: false },
+                    { text: "Propose a design that includes clear playtime counters, predictable rewards, and frictionless exit points.", isCorrect: true, explanation: "Exploiting psychological vulnerabilities (Dark Patterns) violates the user's Swarajya (Self-Regulation). Ethical engineering respects cognitive ergonomics." },
+                    { text: "Implement it but lower the cost of the loot boxes to make them cheaper.", isCorrect: false },
+                    { text: "Quit the job immediately without explaining your ethical stance.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Gratitude (Kritagyata) & Open Source",
+                scenario: "Your enterprise software heavily relies on a critical open-source library maintained by an unpaid developer. A vulnerability is found, and your company demands the developer fix it within 24 hours. What should the engineering lead advocate for?",
+                options: [
+                    { text: "Threaten to publicly shame the developer for writing insecure code.", isCorrect: false },
+                    { text: "Fork the repo, fix it internally, and never contribute the patch back to the public.", isCorrect: false },
+                    { text: "Dedicate enterprise engineering hours to fix the bug, submit a pull request, and advocate for corporate sponsorship of the maintainer.", isCorrect: true, explanation: "Modern IT relies on the unpaid labor of the open-source community. Gratitude (Kritagyata) requires active contribution and support, not just extraction." },
+                    { text: "Switch to a paid, proprietary library immediately.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Harmony with Nature (Green Computing)",
+                scenario: "You are designing the architecture for a new blockchain-based certificate verification system for a university. Proof-of-Work (PoW) is highly secure but consumes massive electricity. Proof-of-Stake (PoS) is slightly more complex to implement but highly energy efficient. Which path do you choose?",
+                options: [
+                    { text: "PoW. The university has the budget to pay for the server electricity.", isCorrect: false },
+                    { text: "PoS. The complexity is worth the vast reduction in ecological impact and carbon footprint.", isCorrect: true, explanation: "Harmony with Nature mandates that the physical infrastructure of our digital systems must co-exist sustainably with the environment." },
+                    { text: "PoW, because it is faster to deploy and you can get the project done ahead of schedule.", isCorrect: false },
+                    { text: "Skip blockchain entirely and just use a printed paper system.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Respect (Samman) & Peer Evaluation",
+                scenario: "During a code review, a junior developer submits a highly inefficient sorting algorithm. The standard department culture is to leave sarcastic comments on bad code. How do you approach the review?",
+                options: [
+                    { text: "Leave a sarcastic comment. It builds thick skin, which is necessary in the IT industry.", isCorrect: false },
+                    { text: "Fix the code yourself and merge it without telling them, saving time.", isCorrect: false },
+                    { text: "Provide objective feedback on the Big-O complexity and link them to documentation on more efficient algorithms.", isCorrect: true, explanation: "Respect (Samman) means evaluating the intellectual output objectively and guiding the individual (Vatsalya/Guidance) rather than attacking their identity." },
+                    { text: "Approve the inefficient code to spare their feelings.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Whistleblowing & Responsibility",
+                scenario: "You discover that a medical imaging AI your company is about to deploy occasionally misidentifies benign tumors as malignant, but only in patients with darker skin tones. Management says, 'Ship it, it's 90% accurate overall.' What is your duty?",
+                options: [
+                    { text: "Follow management's orders. The liability falls on them, not the developer.", isCorrect: false },
+                    { text: "Refuse deployment, document the exact failure matrices, and escalate to the compliance board if ignored.", isCorrect: true, explanation: "Professional ethics dictate that an engineer’s primary responsibility is to the safety and welfare of the public, superseding corporate directives." },
+                    { text: "Tweak the test data so the system passes the final audit.", isCorrect: false },
+                    { text: "Leak the algorithm's source code to the press anonymously.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Honesty & Conflict of Interest",
+                scenario: "As the lead architect, you are selecting a cloud vendor. Vendor A is objectively better for the project's technical requirements. Vendor B offers you a personal 'consulting fee' if you choose their slightly inferior platform. What do you do?",
+                options: [
+                    { text: "Choose Vendor B. As long as the project works, your personal gain is irrelevant.", isCorrect: false },
+                    { text: "Choose Vendor A, document the technical evaluation matrix clearly, and report Vendor B's offer to your compliance officer.", isCorrect: true, explanation: "A conflict of interest compromises objective engineering judgment. Transparency and adherence to technical merit are non-negotiable." },
+                    { text: "Choose Vendor B but donate the consulting fee to charity.", isCorrect: false },
+                    { text: "Tell Vendor A they need to pay you a fee to win the contract.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Co-existence (Sah-astitva)",
+                scenario: "You are building a digital timetable application for a rural school. The latest React framework offers beautiful animations but requires a fast 4G connection. A basic HTML/CSS version works on 2G but looks dated. Which architecture do you choose?",
+                options: [
+                    { text: "The React framework. It looks better in your portfolio.", isCorrect: false },
+                    { text: "The HTML/CSS version. Technological solutions must be accessible to the socio-economic reality of the end-users.", isCorrect: true, explanation: "Co-existence means acknowledging the Digital Divide. Ethical engineering prioritizes accessible, inclusive design over unnecessary technological complexity." },
+                    { text: "Build the React version and tell the school to upgrade their internet.", isCorrect: false },
+                    { text: "Build neither; wait until they have better infrastructure.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Truth & Intellectual Property",
+                scenario: "You need a complex data-parsing function. You find a perfect solution on a competitor's proprietary, copyrighted GitHub repository that was accidentally left public. No one would ever know you copied it. Do you use it?",
+                options: [
+                    { text: "Yes. If it's on the internet, it's fair game for optimization.", isCorrect: false },
+                    { text: "No. Study the underlying mathematical concept and write your own original implementation, or find an open-source alternative.", isCorrect: true, explanation: "Integrity means respecting intellectual property boundaries even when surveillance is absent (Swarajya/Self-Regulation)." },
+                    { text: "Yes, but change the variable names so it passes the plagiarism checker.", isCorrect: false },
+                    { text: "Email the competitor and ask if you can buy just that function.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Responsibility & Planned Obsolescence",
+                scenario: "You are writing the firmware for a smart refrigerator. Marketing asks you to write a subroutine that triggers a false 'maintenance required' error after 3 years to drive service revenue. What is your response?",
+                options: [
+                    { text: "Write the code. It keeps the company profitable and secures your job.", isCorrect: false },
+                    { text: "Refuse to write the subroutine on the grounds that it is deceptive and wastes ecological resources.", isCorrect: true, explanation: "Planned obsolescence is a violation of both user trust and environmental harmony. Engineers must not write code designed to intentionally deceive or degrade." },
+                    { text: "Write the code but make the error message easy to bypass.", isCorrect: false },
+                    { text: "Write the code but make it trigger after 5 years instead of 3.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Undivided Society (Accessibility)",
+                scenario: "Your team is launching a crucial civic voting information app. Adding screen-reader compatibility (WAI-ARIA tags) will delay the launch by two days. The project manager wants to skip it. What is the correct stance?",
+                options: [
+                    { text: "Skip it. The visually impaired make up a small percentage of users.", isCorrect: false },
+                    { text: "Delay the launch by two days to ensure the app is fully accessible to all citizens.", isCorrect: true, explanation: "An Undivided Society requires systems that do not marginalize groups based on physical ability. Accessibility is a fundamental requirement, not a 'nice-to-have' feature." },
+                    { text: "Skip it for now, but promise to add it in a patch next year.", isCorrect: false },
+                    { text: "Release two apps: one normal, and a completely different text-only one later.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Autonomous Moral Agency",
+                scenario: "You are programming an autonomous vehicle's collision avoidance system. If a crash is inevitable, how should the algorithm weight the value of the occupants versus pedestrians?",
+                options: [
+                    { text: "Prioritize the occupants always, as they bought the car.", isCorrect: false },
+                    { text: "Algorithms cannot solve the Trolley Problem alone. The system must be designed to minimize kinetic energy transfer overall, and the ethical parameters must be publicly transparent.", isCorrect: true, explanation: "Machines do not have moral agency; developers do. Ethical constraints in autonomous systems must be transparent, logically sound, and rigorously debated." },
+                    { text: "Prioritize pedestrians, because the car has airbags.", isCorrect: false },
+                    { text: "Use a random number generator to avoid liability.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Truth & Deepfakes",
+                scenario: "Your marketing department asks you to use Generative AI to create a hyper-realistic video of a famous CEO endorsing your startup's product, without their permission. They say it's just 'clever marketing'.",
+                options: [
+                    { text: "Create the video but put a tiny watermark in the corner.", isCorrect: false },
+                    { text: "Refuse the task. Generating synthetic media to deceive the public degrades societal trust and constitutes fraud.", isCorrect: true, explanation: "The proliferation of Deepfakes threatens the societal baseline of truth. IT professionals must refuse to engineer systems designed specifically to deceive." },
+                    { text: "Do it, but only use it on social media platforms.", isCorrect: false },
+                    { text: "Train the AI, but have marketing press the final 'render' button so you aren't liable.", isCorrect: false }
+                ]
+            },
+            {
+                theme: "Guidance (Vatsalya) vs. Silos",
+                scenario: "You are the only person who knows how the legacy database works. A junior engineer asks you to teach them. If you teach them, you lose your 'indispensable' status. What do you do?",
+                options: [
+                    { text: "Give them outdated documentation to keep them busy.", isCorrect: false },
+                    { text: "Refuse, stating you are too busy with critical tasks.", isCorrect: false },
+                    { text: "Actively mentor them and write comprehensive documentation to eliminate yourself as a single point of failure.", isCorrect: true, explanation: "True engineering excellence involves knowledge transfer (Vatsalya). Hoarding knowledge for personal leverage harms the team's Co-existence and system stability." },
+                    { text: "Teach them, but leave out one critical password.", isCorrect: false }
+                ]
+            }
+        ];
+
+        let currentPuzzle = 0;
+
+        const trackerEl = document.getElementById('tracker');
+        const themeEl = document.getElementById('theme');
+        const scenarioEl = document.getElementById('scenario');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const feedbackTitleEl = document.getElementById('feedback-title');
+        const feedbackTextEl = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        function loadPuzzle(index) {
+            const puzzle = puzzles[index];
+            trackerEl.textContent = `Puzzle ${index + 1} / ${puzzles.length}`;
+            themeEl.textContent = puzzle.theme;
+            scenarioEl.textContent = puzzle.scenario;
+            
+            optionsEl.innerHTML = '';
+            feedbackEl.className = 'feedback-panel';
+            nextBtn.style.display = 'none';
+
+            puzzle.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt.text;
+                btn.onclick = () => handleSelection(btn, opt);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function handleSelection(selectedBtn, optionData) {
+            // Disable all buttons
+            const allBtns = optionsEl.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => btn.disabled = true);
+
+            if (optionData.isCorrect) {
+                selectedBtn.classList.add('correct');
+                feedbackEl.className = 'feedback-panel show success';
+                feedbackTitleEl.textContent = 'Logical and Ethical Match';
+                feedbackTextEl.textContent = optionData.explanation;
+            } else {
+                selectedBtn.classList.add('wrong');
+                feedbackEl.className = 'feedback-panel show error';
+                feedbackTitleEl.textContent = 'System Error: Ethical Violation';
+                
+                // Find correct answer explanation
+                const correctOpt = puzzles[currentPuzzle].options.find(o => o.isCorrect);
+                feedbackTextEl.textContent = `Incorrect logic. The optimal engineering path: ${correctOpt.explanation}`;
+                
+                // Highlight correct answer
+                allBtns.forEach(btn => {
+                    if (btn.textContent === correctOpt.text) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            if (currentPuzzle < puzzles.length - 1) {
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = 'Next Puzzle \u2192';
+            } else {
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = 'Restart System';
+                nextBtn.onclick = () => {
+                    currentPuzzle = 0;
+                    loadPuzzle(currentPuzzle);
+                };
+            }
+        }
+
+        function nextPuzzle() {
+            if (currentPuzzle < puzzles.length - 1) {
+                currentPuzzle++;
+                loadPuzzle(currentPuzzle);
+            }
+        }
+
+        // Initialize first puzzle
+        loadPuzzle(currentPuzzle);
+    </script>
+</body>
+</html>
